@@ -1,2 +1,149 @@
-# fake_job_detection
-AI-Based Fake Job Detection System – A machine learning-powered web application that detects fraudulent job postings using NLP and AI techniques to help job seekers identify recruitment scams.
+# AI-Based Fake Job Detection System
+
+A simple, explainable web app that helps job seekers spot online job scams. It combines a calibrated **scikit-learn** text classifier (trained on the EMSCAD dataset) with a **rule-based red flag detector**, and presents a clear verdict with highlighted warning signs and safety tips.
+
+> **Advisory notice:** This tool gives a quick second opinion only. It does not verify employers, scrape job sites, or provide legal advice.
+
+---
+
+## Project Structure
+
+```text
+.
+├── data/                    # Place fake_job_postings.csv here (manual download)
+├── models/                  # Generated after training: model.joblib, metrics.joblib
+├── src/
+│   ├── __init__.py
+│   ├── preprocess.py        # Phase 1: load CSV, combine fields, clean HTML, deduplicate
+│   ├── train.py             # Phase 2: stratified split, 4-model CV, calibration, save
+│   ├── rules.py             # Phase 3: fixed red flag rules (Serious & Caution)
+│   └── predict.py           # Phase 4: validation, verdict rules, XSS-safe highlighting
+├── tests/
+│   ├── test_preprocess.py   # Phase 5: cleaning and CSV loading tests
+│   ├── test_rules.py        # Phase 5: red flag rule and false-positive tests
+│   └── test_predict.py      # Phase 5: validation, verdict, XSS, and prediction tests
+├── app.py                   # Phase 4: Streamlit web interface
+├── requirements.txt         # Project dependencies (Python 3.10+)
+└── README.md
+```
+
+---
+
+## 1. Setup
+
+Requires **Python 3.10 or later**.
+
+```bash
+# (Optional) Create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate      # Linux / macOS
+# .venv\Scripts\activate       # Windows
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+---
+
+## 2. Dataset Download
+
+1. Download the Kaggle dataset **Real / Fake Job Posting Prediction** (EMSCAD).
+2. Save the CSV file as:
+   ```text
+   data/fake_job_postings.csv
+   ```
+3. The script uses these columns:
+   - Text inputs (combined): `title`, `company_profile`, `description`, `requirements`, `benefits`
+   - Target label: `fraudulent` (`0` = Genuine, `1` = Fake)
+
+To inspect the cleaned, de-duplicated dataset summary:
+
+```bash
+python3 src/preprocess.py
+```
+
+---
+
+## 3. Train the Model
+
+```bash
+python3 src/train.py
+```
+
+What it does:
+1. Splits the de-duplicated data into a stratified **80/20** train/test split *before* fitting anything (`random_state=42`).
+2. Compares **Logistic Regression**, **Naive Bayes**, **Linear SVM**, and **Random Forest** using 5-fold stratified cross-validation inside a `Pipeline` with `TfidfVectorizer(ngram_range=(1, 2))`.
+3. Handles class imbalance with `class_weight="balanced"` (and per-fold `sample_weight` for Naive Bayes).
+4. Selects the best model by **Fake-class F1-score** (with **Fake-class Recall** as tie-breaker), not accuracy.
+5. Calibrates probabilities with `CalibratedClassifierCV(method="sigmoid")` on **training data only**.
+6. Evaluates once on the held-out test set and prints Precision, Recall, F1, and the Confusion Matrix.
+7. Saves `models/model.joblib` and `models/metrics.joblib`.
+
+*(No accuracy or F1 figures are hardcoded in this repository—your real measured results are printed by `src/train.py` and loaded into the app sidebar from `models/metrics.joblib`.)*
+
+---
+
+## 4. Test the Red Flag Rules (Optional)
+
+```bash
+python3 src/rules.py
+```
+
+Or pass custom text directly:
+
+```bash
+python3 src/rules.py "Pay a security deposit and send OTP via WhatsApp only."
+```
+
+---
+
+## 5. Run the Web App
+
+```bash
+streamlit run app.py
+```
+
+Open the local URL printed by Streamlit (typically `http://localhost:8501`).
+
+### Verdict Logic
+
+Where `p` is the calibrated probability of Fake:
+
+| Condition | Verdict | Score Shown |
+| :--- | :--- | :--- |
+| Empty or under 30 words | Rejected (friendly message) | — |
+| `p > 0.65` | **Likely Fake** | `p` (Confidence Fake) |
+| `p < 0.35` and no Serious flag | **Likely Genuine** | `1 - p` (Confidence Genuine) |
+| `p < 0.35` with a Serious flag | **Needs Verification** | `p` (Probability of Fake) |
+| `0.35 <= p <= 0.65` | **Needs Verification** | `p` (Probability of Fake) |
+
+---
+
+## 6. Run Automated Tests
+
+```bash
+pytest
+```
+
+This runs unit tests covering:
+- HTML stripping, script/style removal, missing values, deduplication, and invalid CSV checks
+- All 5 red flag categories, both severities, case-insensitive deduplication, offsets, and false-positive checks
+- Empty/short input validation, verdict boundaries, Serious-flag override, HTML/XSS escaping, and end-to-end prediction flow
+
+---
+
+## Privacy & Security
+
+- Pasted job text lives only in Streamlit's active session memory—it is **never saved to disk or logged**.
+- All user text is escaped with `html.escape()` **before** highlight `<mark>` tags are added, preventing script injection (XSS).
+- Load only `models/model.joblib` and `models/metrics.joblib` generated by your own local `src/train.py`.
+
+---
+
+## Limitations
+
+- **Class imbalance:** EMSCAD contains far fewer fake postings than genuine ones (~5% fake), so accuracy alone is misleading and precision/recall trade-offs matter.
+- **Dataset age & language:** EMSCAD consists mostly of older, English-language postings. Newer scam tactics or region-specific phrasing may not be recognized by the ML model.
+- **Rule false positives:** Fixed rules can occasionally match innocent wording. The app shows the exact matched phrase and reason so you can judge in context.
+- **No external verification:** The app does not check whether a company website, domain, phone number, or recruiter account actually exists.
+- **Library versions:** Upgrading `scikit-learn` or `joblib` may require retraining (`python3 src/train.py`).
