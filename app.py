@@ -4,8 +4,10 @@ Phase 4: Streamlit web interface for the AI-Based Fake Job Detection System.
 Run locally with:
     streamlit run app.py
 
-Design & Privacy:
-- Palette: Navy #1E3A5F, White #FFFFFF, Green #2E7D32, Red #C62828, Amber #B26A00.
+Design & Privacy (matched to JobShield Stitch design system):
+- Typography: Source Sans 3 (headings/body/labels), Source Code Pro (metric values).
+- Palette: Navy #1E3A5F, White #FFFFFF, Sidebar #F8FAFC, Borders #CBD5E1 / #E2E8F0,
+  Genuine #2E7D32, Fake #C62828, Needs Verification #B26A00.
 - Color is never the only signal: every verdict and warning pairs hue with an
   icon and plain-English label.
 - Pasted text lives only in memory for the active session (never stored or logged).
@@ -25,7 +27,6 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.predict import (
-    MAX_CHAR_COUNT,
     METRICS_PATH,
     MIN_WORD_COUNT,
     MODEL_PATH,
@@ -58,44 +59,102 @@ FAKE_SAMPLE = (
     "Selection is guaranteed without any interview."
 )
 
-# Verdict visual styles (color + soft container + dark text + icon).
+# Verdict visual styles matching Stitch design tokens (hue + soft container + dark text + icon).
 VERDICT_STYLES = {
     VERDICT_GENUINE: {
         "color": "#2E7D32",
         "bg": "#E8F5E9",
         "text": "#1B5E20",
-        "icon": "✅",
+        "border": "#2E7D32",
+        "badge_bg": "#2E7D32",
+        "badge_text": "#FFFFFF",
+        "badge_suffix": "Genuine Confidence",
+        "icon_svg": (
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" '
+            'stroke="#2E7D32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>'
+        ),
     },
     VERDICT_FAKE: {
         "color": "#C62828",
         "bg": "#FFEBEE",
         "text": "#8E0000",
-        "icon": "🚨",
+        "border": "#C62828",
+        "badge_bg": "#C62828",
+        "badge_text": "#FFFFFF",
+        "badge_suffix": "Fake Probability",
+        "icon_svg": (
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" '
+            'stroke="#C62828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            '<circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>'
+        ),
     },
     VERDICT_VERIFY: {
         "color": "#B26A00",
         "bg": "#FFF8E1",
         "text": "#5C3600",
-        "icon": "⚠️",
+        "border": "#B26A00",
+        "badge_bg": "#B26A00",
+        "badge_text": "#0E1011",
+        "badge_suffix": "Fake Probability",
+        "icon_svg": (
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" '
+            'stroke="#B26A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            '<path d="M12 3l9.5 16.5H2.5L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>'
+        ),
     },
 }
 
 SAFETY_TIPS = [
-    "Never pay a registration fee, security deposit, or training charge for a job.",
-    "Never share OTPs, bank details, ATM PINs, or ID copies before a verified offer.",
-    "Check the company's official website and verify the listing on their careers page.",
-    "Watch out for recruiters using only free email addresses, WhatsApp, or Telegram.",
-    "Be cautious of unrealistic pay promises or pressure to decide immediately.",
-    "If you suspect fraud, stop replying and report the posting on the job site or official cybercrime portal.",
+    "Do not pay any fee or deposit to get a job.",
+    "Never share an OTP, PIN or bank password.",
+    "Check the vacancy on the company's official website.",
+    "Confirm that the recruiter's email uses the company's domain.",
+    "Do not send identity documents before verifying the employer.",
 ]
+
+SHIELD_LOGO_SVG = (
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" '
+    'stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 2.5l7.5 3v6c0 4.8-3.2 9-7.5 10-4.3-1-7.5-5.2-7.5-10v-6l7.5-3z"/>'
+    '<path d="M9 12l2 2 4-4"/></svg>'
+)
+
+WARNING_HEADER_SVG = (
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" '
+    'stroke="#C62828" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    '<rect x="3" y="4" width="18" height="16" rx="3"/>'
+    '<path d="M8 9h8M8 13h5M15 15l1.5 1.5L19 14"/></svg>'
+)
+
+SHIELD_CHECK_SVG = (
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" '
+    'stroke="#1E3A5F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 2.5l7.5 3v6c0 4.8-3.2 9-7.5 10-4.3-1-7.5-5.2-7.5-10v-6l7.5-3z"/>'
+    '<path d="M9 12l2 2 4-4"/></svg>'
+)
+
+TIP_CHECK_SVG = (
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
+    'stroke="#2E7D32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+    'style="flex-shrink:0; margin-top:2px;">'
+    '<rect x="3" y="3" width="18" height="18" rx="4"/>'
+    '<path d="M8 12.5l2.8 2.8L16.5 9.5"/></svg>'
+)
 
 
 def inject_custom_css() -> None:
-    """Apply calm, trustworthy navy/white styling on top of Streamlit components."""
+    """Apply the JobShield Stitch design system on top of Streamlit components."""
     st.markdown(
         """
         <style>
-            /* Page background and calm readable width */
+            @import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap');
+
+            html, body, [class*="css"] {
+                font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            }
+
+            /* Page canvas and sidebar */
             .stApp {
                 background-color: #FFFFFF;
                 color: #1A1C1E;
@@ -103,115 +162,368 @@ def inject_custom_css() -> None:
             section[data-testid="stSidebar"] {
                 background-color: #F8FAFC;
                 border-right: 1px solid #E2E8F0;
+                width: 288px !important;
+            }
+            section[data-testid="stSidebar"] > div {
+                padding-top: 1.5rem;
+                padding-bottom: 1.5rem;
             }
             .block-container {
-                max-width: 840px;
+                max-width: 820px;
                 padding-top: 2rem;
                 padding-bottom: 3rem;
             }
 
-            /* Header banner */
-            .app-header {
-                border-left: 5px solid #1E3A5F;
-                padding: 0.25rem 0 0.25rem 1rem;
-                margin-bottom: 1.25rem;
+            /* Brand block in sidebar */
+            .brand-row {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                padding-bottom: 1rem;
+                margin-bottom: 1.15rem;
+                border-bottom: 1px solid #E2E8F0;
             }
-            .app-title {
-                color: #1E3A5F;
-                font-size: 2rem;
+            .brand-icon {
+                width: 38px;
+                height: 38px;
+                border-radius: 10px;
+                background-color: #1E3A5F;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+            .brand-name {
+                font-size: 1.05rem;
                 font-weight: 700;
-                margin: 0;
+                color: #1E3A5F;
                 line-height: 1.2;
+                margin: 0;
             }
-            .app-subtitle {
+            .brand-sub {
+                font-size: 0.78rem;
                 color: #475569;
-                font-size: 1rem;
-                margin: 0.35rem 0 0 0;
-            }
-            .privacy-note {
-                font-size: 0.85rem;
-                color: #475569;
-                background-color: #F8FAFC;
-                border: 1px solid #E2E8F0;
-                border-radius: 8px;
-                padding: 0.55rem 0.85rem;
-                margin-bottom: 1rem;
+                margin: 0.1rem 0 0 0;
             }
 
-            /* Primary button in navy */
+            /* Sidebar sections & cards */
+            .sidebar-heading {
+                font-size: 0.95rem;
+                font-weight: 700;
+                color: #1A1C1E;
+                margin: 0 0 0.65rem 0;
+            }
+            .sidebar-steps {
+                padding-left: 1.1rem;
+                margin: 0 0 1.25rem 0;
+                font-size: 0.88rem;
+                color: #475569;
+                line-height: 1.5;
+            }
+            .sidebar-steps li {
+                margin-bottom: 0.45rem;
+            }
+            .sidebar-card {
+                background-color: #FFFFFF;
+                border: 1px solid #CBD5E1;
+                border-radius: 12px;
+                padding: 0.95rem 1rem;
+                margin-bottom: 1rem;
+            }
+            .sidebar-card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 0.45rem;
+            }
+            .sidebar-card-title {
+                font-size: 0.92rem;
+                font-weight: 700;
+                color: #1E3A5F;
+                margin: 0;
+            }
+            .pill-neutral {
+                background-color: #F1F5F9;
+                color: #475569;
+                font-size: 0.7rem;
+                font-weight: 600;
+                padding: 2px 8px;
+                border-radius: 9999px;
+                border: 1px solid #E2E8F0;
+            }
+            .sidebar-card-note {
+                font-size: 0.8rem;
+                color: #475569;
+                line-height: 1.4;
+                margin: 0 0 0.65rem 0;
+                padding-bottom: 0.65rem;
+                border-bottom: 1px solid #E2E8F0;
+            }
+            .mono-code {
+                font-family: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
+                font-size: 0.78rem;
+                color: #1E3A5F;
+                font-weight: 500;
+            }
+            .metric-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                gap: 0.5rem;
+                padding: 0.22rem 0;
+                font-size: 0.83rem;
+            }
+            .metric-label {
+                color: #475569;
+            }
+            .metric-value {
+                font-family: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: #1A1C1E;
+                text-align: right;
+            }
+            .cm-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 0.55rem;
+                font-size: 0.76rem;
+            }
+            .cm-table th, .cm-table td {
+                border: 1px solid #E2E8F0;
+                padding: 0.25rem 0.35rem;
+                text-align: center;
+            }
+            .cm-table th {
+                background-color: #F8FAFC;
+                color: #475569;
+                font-weight: 600;
+            }
+            .cm-table td {
+                font-family: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
+                color: #1A1C1E;
+            }
+            .disclaimer-card {
+                background-color: #FFFFFF;
+                border: 1px solid #CBD5E1;
+                border-radius: 12px;
+                padding: 0.85rem 0.95rem;
+                margin-top: 1.5rem;
+            }
+            .disclaimer-title {
+                font-size: 0.82rem;
+                font-weight: 700;
+                color: #1E3A5F;
+                margin: 0 0 0.3rem 0;
+            }
+            .disclaimer-body {
+                font-size: 0.8rem;
+                color: #475569;
+                line-height: 1.45;
+                margin: 0;
+            }
+
+            /* Main page header */
+            .page-title {
+                color: #1E3A5F;
+                font-size: 1.75rem;
+                font-weight: 700;
+                line-height: 2.25rem;
+                letter-spacing: -0.3px;
+                margin: 0 0 0.25rem 0;
+            }
+            .page-subtitle {
+                color: #475569;
+                font-size: 0.95rem;
+                line-height: 1.45;
+                margin: 0 0 1.25rem 0;
+            }
+
+            /* Bordered main workspace container for the input card */
+            div[data-testid="stVerticalBlockBorderWrapper"] {
+                background-color: #FFFFFF;
+                border: 1px solid #CBD5E1 !important;
+                border-radius: 12px !important;
+                padding: 0.35rem 0.5rem 0.5rem 0.5rem !important;
+            }
+            .input-card-label {
+                font-size: 0.95rem;
+                font-weight: 700;
+                color: #1A1C1E;
+                margin: 0.35rem 0 0 0;
+            }
+            .word-count-right {
+                text-align: right;
+                font-size: 0.83rem;
+                color: #475569;
+                padding-top: 0.55rem;
+            }
+
+            /* Text area styling */
+            div[data-testid="stTextArea"] textarea {
+                border: 1px solid #CBD5E1;
+                border-radius: 8px;
+                background-color: #FFFFFF;
+                color: #1A1C1E;
+                font-size: 0.95rem;
+                line-height: 1.5;
+                padding: 0.85rem 1rem;
+            }
+            div[data-testid="stTextArea"] textarea:focus {
+                border-color: #1E3A5F;
+                box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.16);
+            }
+
+            /* Buttons matching Stitch tokens */
             div.stButton > button[kind="primary"] {
                 background-color: #1E3A5F;
-                border-color: #1E3A5F;
+                border: 1px solid #1E3A5F;
                 color: #FFFFFF;
                 font-weight: 600;
+                font-size: 0.9rem;
                 border-radius: 8px;
+                padding: 0.45rem 1.15rem;
+                transition: background-color 120ms ease-out;
             }
             div.stButton > button[kind="primary"]:hover {
                 background-color: #152B47;
                 border-color: #152B47;
             }
             div.stButton > button[kind="secondary"] {
-                border-radius: 8px;
-                border-color: #CBD5E1;
+                background-color: #FFFFFF;
+                border: 1px solid #CBD5E1;
                 color: #1E3A5F;
                 font-weight: 600;
+                font-size: 0.84rem;
+                border-radius: 8px;
+                padding: 0.38rem 0.75rem;
+                transition: background-color 120ms ease-out, border-color 120ms ease-out;
+            }
+            div.stButton > button[kind="secondary"]:hover {
+                background-color: #F8FAFC;
+                border-color: #94A3B8;
             }
 
-            /* Result card */
+            /* Verdict result card */
             .verdict-card {
                 border-radius: 12px;
-                padding: 1.15rem 1.25rem;
-                margin: 1rem 0;
+                padding: 1.25rem 1.4rem;
+                margin: 1.25rem 0;
                 border: 1px solid #CBD5E1;
-                border-left-width: 6px;
+            }
+            .verdict-top {
+                display: flex;
+                align-items: flex-start;
+                gap: 0.7rem;
+                margin-bottom: 0.85rem;
             }
             .verdict-title {
-                font-size: 1.35rem;
+                font-size: 1.3rem;
                 font-weight: 700;
                 margin: 0;
-            }
-            .verdict-meta {
-                font-size: 0.95rem;
-                margin: 0.35rem 0 0.5rem 0;
-                font-weight: 600;
+                line-height: 1.25;
             }
             .verdict-explanation {
-                font-size: 0.95rem;
-                margin: 0;
+                font-size: 0.93rem;
+                margin: 0.25rem 0 0 0;
                 line-height: 1.45;
             }
-
-            /* Custom color-matched confidence bar */
+            .verdict-pill {
+                display: inline-block;
+                font-size: 0.8rem;
+                font-weight: 700;
+                padding: 0.25rem 0.8rem;
+                border-radius: 9999px;
+                margin: 0.15rem 0 0.85rem 0;
+            }
+            .confidence-label-row {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.82rem;
+                font-weight: 600;
+                margin-bottom: 0.35rem;
+            }
             .progress-track {
                 width: 100%;
-                height: 10px;
-                background-color: rgba(0, 0, 0, 0.08);
+                height: 8px;
+                background-color: rgba(255, 255, 255, 0.85);
+                border: 1px solid rgba(0, 0, 0, 0.08);
                 border-radius: 9999px;
                 overflow: hidden;
-                margin: 0.5rem 0 0.65rem 0;
             }
             .progress-fill {
                 height: 100%;
                 border-radius: 9999px;
             }
 
+            /* White section cards (Warning signs & Safety tips) */
+            .section-card {
+                background-color: #FFFFFF;
+                border: 1px solid #CBD5E1;
+                border-radius: 12px;
+                padding: 1.25rem 1.4rem;
+                margin: 1.25rem 0;
+            }
+            .section-card-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                padding-bottom: 0.85rem;
+                margin-bottom: 0.95rem;
+                border-bottom: 1px solid #E2E8F0;
+            }
+            .section-title-group {
+                display: flex;
+                align-items: center;
+                gap: 0.55rem;
+            }
+            .section-title {
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: #1A1C1E;
+                margin: 0;
+            }
+            .count-pill-fake {
+                background-color: #FFEBEE;
+                color: #8E0000;
+                font-size: 0.76rem;
+                font-weight: 700;
+                padding: 0.22rem 0.7rem;
+                border-radius: 9999px;
+            }
+            .count-pill-clean {
+                background-color: #E8F5E9;
+                color: #1B5E20;
+                font-size: 0.76rem;
+                font-weight: 700;
+                padding: 0.22rem 0.7rem;
+                border-radius: 9999px;
+            }
+
             /* Highlighted pasted text box */
+            .highlighted-intro {
+                font-size: 0.88rem;
+                color: #475569;
+                margin: 0 0 0.5rem 0;
+            }
             .highlighted-box {
                 background-color: #F8FAFC;
-                border: 1px solid #CBD5E1;
-                border-radius: 10px;
-                padding: 1rem 1.1rem;
-                line-height: 1.7;
-                font-size: 0.95rem;
+                border: 1px solid #E2E8F0;
+                border-radius: 8px;
+                padding: 0.95rem 1.05rem;
+                line-height: 1.75;
+                font-size: 0.93rem;
                 color: #1A1C1E;
                 word-wrap: break-word;
+                margin-bottom: 1rem;
             }
             mark.flag-serious {
                 background-color: #FFEBEE;
                 color: #8E0000;
                 border-bottom: 2px solid #C62828;
                 padding: 1px 4px;
-                border-radius: 4px;
+                border-radius: 3px;
                 font-weight: 600;
             }
             mark.flag-caution {
@@ -219,51 +531,94 @@ def inject_custom_css() -> None:
                 color: #5C3600;
                 border-bottom: 2px solid #B26A00;
                 padding: 1px 4px;
-                border-radius: 4px;
+                border-radius: 3px;
                 font-weight: 600;
             }
 
-            /* Individual warning sign row */
+            /* Individual warning sign row matching Stitch tinted cards */
             .flag-item {
-                border: 1px solid #E2E8F0;
-                border-left-width: 4px;
                 border-radius: 8px;
-                padding: 0.7rem 0.95rem;
-                margin-bottom: 0.55rem;
-                background-color: #FFFFFF;
+                padding: 0.85rem 1rem;
+                margin-bottom: 0.6rem;
             }
-            .flag-badge {
-                display: inline-block;
-                font-size: 0.75rem;
-                font-weight: 700;
-                padding: 2px 8px;
-                border-radius: 9999px;
-                margin-right: 0.45rem;
-                text-transform: uppercase;
-                letter-spacing: 0.3px;
+            .flag-item:last-child {
+                margin-bottom: 0;
             }
-            .badge-serious {
+            .flag-item-serious {
                 background-color: #FFEBEE;
-                color: #8E0000;
+                border: 1px solid rgba(198, 40, 40, 0.35);
             }
-            .badge-caution {
+            .flag-item-caution {
                 background-color: #FFF8E1;
-                color: #5C3600;
+                border: 1px solid rgba(178, 106, 0, 0.35);
+            }
+            .flag-item-top {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75rem;
+                margin-bottom: 0.25rem;
             }
             .flag-phrase {
                 font-weight: 700;
+                font-size: 0.95rem;
                 color: #1A1C1E;
             }
-            .flag-reason {
-                margin: 0.25rem 0 0 0;
+            .flag-badges {
+                display: flex;
+                align-items: center;
+                gap: 0.4rem;
+                flex-shrink: 0;
+            }
+            .cat-pill {
+                background-color: #FFFFFF;
                 color: #475569;
-                font-size: 0.9rem;
+                border: 1px solid #CBD5E1;
+                font-size: 0.72rem;
+                font-weight: 600;
+                padding: 2px 8px;
+                border-radius: 6px;
+            }
+            .sev-pill-serious {
+                background-color: #C62828;
+                color: #FFFFFF;
+                font-size: 0.72rem;
+                font-weight: 700;
+                padding: 2px 9px;
+                border-radius: 9999px;
+            }
+            .sev-pill-caution {
+                background-color: #B26A00;
+                color: #0E1011;
+                font-size: 0.72rem;
+                font-weight: 700;
+                padding: 2px 9px;
+                border-radius: 9999px;
+            }
+            .flag-reason {
+                margin: 0;
+                color: #475569;
+                font-size: 0.88rem;
+                line-height: 1.4;
             }
 
-            /* Sidebar metric card */
-            .metric-note {
-                font-size: 0.85rem;
-                color: #475569;
+            /* Safety tips list */
+            .tips-list {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+            .tips-list li {
+                display: flex;
+                align-items: flex-start;
+                gap: 0.65rem;
+                font-size: 0.92rem;
+                color: #1A1C1E;
+                line-height: 1.45;
+                margin-bottom: 0.65rem;
+            }
+            .tips-list li:last-child {
+                margin-bottom: 0;
             }
         </style>
         """,
@@ -272,99 +627,133 @@ def inject_custom_css() -> None:
 
 
 @st.cache_resource(show_spinner=False)
-def _load_cached_model(model_path_str: str, mtime_ns: int, file_size: int):
-    """Cache the loaded model pipeline keyed by path, modification time, and size."""
+def _load_cached_model(model_path_str: str):
+    """Cache the loaded model pipeline once it exists on disk."""
     return load_model(model_path_str)
 
 
-def get_cached_model() -> tuple[object | None, str | None]:
-    """Return (model, error_message) without crashing on missing or corrupt files."""
+def get_cached_model():
+    """Return the cached model pipeline, or None if not trained yet."""
     if not MODEL_PATH.is_file():
-        return None, None
-    try:
-        stat = MODEL_PATH.stat()
-        return _load_cached_model(str(MODEL_PATH), stat.st_mtime_ns, stat.st_size), None
-    except Exception:
-        return (
-            None,
-            "The saved model file could not be loaded (it may be corrupted or incompatible "
-            "with the installed library versions). Please re-run `python3 src/train.py`.",
-        )
-
-
-def _format_count(value) -> str:
-    """Safely format an integer count for display in the sidebar."""
-    if isinstance(value, bool) or not isinstance(value, int):
-        return "—"
-    return f"{value:,}"
+        return None
+    return _load_cached_model(str(MODEL_PATH))
 
 
 def render_sidebar() -> None:
-    """Render sidebar with How It Works, real model metrics, and disclaimer."""
+    """Render the JobShield sidebar matching the Stitch design reference."""
     with st.sidebar:
-        st.markdown("### How It Works")
         st.markdown(
-            "1. **Check & Clean:** Requires at least 30 words, removes HTML and extra spaces.\n"
-            "2. **ML Classifier:** Uses TF-IDF (unigrams + bigrams) with a calibrated model.\n"
-            "3. **Red Flag Rules:** Scans original text for fees, OTP/ID requests, pressure, and suspicious contacts.\n"
-            "4. **Verdict:** Combines both signals—a serious red flag prevents a *Likely Genuine* label."
+            f"""
+            <div class="brand-row">
+                <div class="brand-icon">{SHIELD_LOGO_SVG}</div>
+                <div>
+                    <p class="brand-name">JobShield</p>
+                    <p class="brand-sub">Scam Check Assistant</p>
+                </div>
+            </div>
+            <p class="sidebar-heading">How it works</p>
+            <ol class="sidebar-steps">
+                <li>Paste the full job posting (at least {MIN_WORD_COUNT} words).</li>
+                <li>Our text model compares it against known genuine and fake postings.</li>
+                <li>Fixed scam rules highlight risky phrases and explain why in plain English.</li>
+            </ol>
+            """,
+            unsafe_allow_html=True,
         )
 
-        st.divider()
-        st.markdown("### Model Metrics")
         metrics = load_metrics(METRICS_PATH)
-
         if metrics is None:
-            st.info(
-                "Pending training. Run `python3 src/train.py` after placing "
-                "`data/fake_job_postings.csv` to view measured test metrics."
+            st.markdown(
+                """
+                <div class="sidebar-card">
+                    <div class="sidebar-card-header">
+                        <p class="sidebar-card-title">Model metrics</p>
+                        <span class="pill-neutral">Test set</span>
+                    </div>
+                    <p class="sidebar-card-note">
+                        Populated automatically from <span class="mono-code">models/metrics.joblib</span> after training.
+                    </p>
+                    <div class="metric-row">
+                        <span class="metric-label">Selected model</span>
+                        <span class="metric-value">Pending training</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Precision (Fake)</span>
+                        <span class="metric-value">—</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Recall (Fake)</span>
+                        <span class="metric-value">—</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">F1-score (Fake)</span>
+                        <span class="metric-value">—</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Confusion matrix</span>
+                        <span class="metric-value">Not yet run</span>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
-            col1, col2, col3 = st.columns(3)
-            col1.metric("Precision", "—")
-            col2.metric("Recall", "—")
-            col3.metric("F1-Score", "—")
         else:
-            safe_model_name = escape(str(metrics["model_name"]))
-            st.caption(f"Selected model: **{safe_model_name}**")
-            st.caption("Measured on held-out test set (Fake class = 1):")
-            col1, col2, col3 = st.columns(3)
-            col1.metric("Precision", f"{float(metrics['precision']):.3f}")
-            col2.metric("Recall", f"{float(metrics['recall']):.3f}")
-            col3.metric("F1-Score", f"{float(metrics['f1']):.3f}")
-
             cm = metrics.get("confusion_matrix")
-            if (
-                isinstance(cm, list)
-                and len(cm) == 2
-                and all(isinstance(row, list) and len(row) == 2 for row in cm)
-            ):
+            cm_html = ""
+            if cm and len(cm) == 2:
                 tn, fp = cm[0]
                 fn, tp = cm[1]
-                st.markdown("**Confusion Matrix** *(Actual vs Predicted)*")
-                st.markdown(
-                    f"""
-| | Pred Genuine | Pred Fake |
-| :--- | :---: | :---: |
-| **Actual Genuine** | {_format_count(tn)} | {_format_count(fp)} |
-| **Actual Fake** | {_format_count(fn)} | {_format_count(tp)} |
-                    """
+                cm_html = (
+                    '<table class="cm-table">'
+                    "<thead><tr><th></th><th>Pred Real</th><th>Pred Fake</th></tr></thead>"
+                    "<tbody>"
+                    f"<tr><th>Actual Real</th><td>{tn:,}</td><td>{fp:,}</td></tr>"
+                    f"<tr><th>Actual Fake</th><td>{fn:,}</td><td>{tp:,}</td></tr>"
+                    "</tbody></table>"
                 )
-            safe_cal = escape(str(metrics.get("calibration_method", "—")))
-            st.caption(
-                f"Train / Test: {_format_count(metrics.get('train_size'))} / "
-                f"{_format_count(metrics.get('test_size'))}  \n"
-                f"Calibration: {safe_cal}"
+            st.markdown(
+                f"""
+                <div class="sidebar-card">
+                    <div class="sidebar-card-header">
+                        <p class="sidebar-card-title">Model metrics</p>
+                        <span class="pill-neutral">Test set</span>
+                    </div>
+                    <p class="sidebar-card-note">
+                        Measured on held-out test set (<span class="mono-code">{metrics.get('train_size', '—'):,}</span> train /
+                        <span class="mono-code">{metrics.get('test_size', '—'):,}</span> test).
+                    </p>
+                    <div class="metric-row">
+                        <span class="metric-label">Selected model</span>
+                        <span class="metric-value">{escape(str(metrics['model_name']))}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Precision (Fake)</span>
+                        <span class="metric-value">{metrics['precision']:.3f}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Recall (Fake)</span>
+                        <span class="metric-value">{metrics['recall']:.3f}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">F1-score (Fake)</span>
+                        <span class="metric-value">{metrics['f1']:.3f}</span>
+                    </div>
+                    {cm_html}
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
 
-        st.divider()
-        st.markdown("### Disclaimer")
         st.markdown(
-            "<p class='metric-note'>"
-            "This tool gives a quick second opinion only. It does <strong>not</strong> "
-            "verify employers or provide legal advice. Because it is trained on the older, "
-            "English-language EMSCAD dataset, new or regional scams may be missed. Always "
-            "double-check directly on a company's official website."
-            "</p>",
+            """
+            <div class="disclaimer-card">
+                <p class="disclaimer-title">ⓘ Disclaimer</p>
+                <p class="disclaimer-body">
+                    This tool gives an advisory second opinion. It does not verify employers or
+                    replace your own checks. Pasted text is never saved or logged.
+                </p>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
 
@@ -382,86 +771,123 @@ def _clear_all() -> None:
 
 
 def render_result(result: dict) -> None:
-    """Display the verdict card, confidence bar, highlighted text, and warnings."""
+    """Display the verdict card, warning signs card, and safety tips card."""
     verdict = result["verdict"]
     style = VERDICT_STYLES[verdict]
     confidence_pct = int(round(result["confidence"] * 100))
     fake_pct = int(round(result["fake_probability"] * 100))
 
+    if verdict == VERDICT_GENUINE:
+        pill_text = f"{confidence_pct}% {style['badge_suffix']}"
+    else:
+        pill_text = f"{fake_pct}% {style['badge_suffix']}"
+
     st.markdown(
         f"""
-        <div class="verdict-card" style="background-color:{style['bg']}; border-left-color:{style['color']};">
-            <p class="verdict-title" style="color:{style['text']};">
-                {style['icon']} {escape(verdict)}
-            </p>
-            <p class="verdict-meta" style="color:{style['text']};">
-                {escape(result['confidence_label'])}: {confidence_pct}%
-                &nbsp;·&nbsp; Probability of Fake: {fake_pct}%
-            </p>
+        <div class="verdict-card" style="background-color:{style['bg']}; border-color:{style['border']};">
+            <div class="verdict-top">
+                <div style="flex-shrink:0; margin-top:2px;">{style['icon_svg']}</div>
+                <div>
+                    <p class="verdict-title" style="color:{style['text']};">{escape(verdict)}</p>
+                    <p class="verdict-explanation" style="color:{style['text']};">{escape(result['explanation'])}</p>
+                </div>
+            </div>
+            <span class="verdict-pill" style="background-color:{style['badge_bg']}; color:{style['badge_text']};">
+                {escape(pill_text)}
+            </span>
+            <div class="confidence-label-row" style="color:{style['text']};">
+                <span>Model confidence</span>
+                <span>{confidence_pct}%</span>
+            </div>
             <div class="progress-track">
                 <div class="progress-fill" style="width:{confidence_pct}%; background-color:{style['color']};"></div>
             </div>
-            <p class="verdict-explanation" style="color:{style['text']};">
-                {escape(result['explanation'])}
-            </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Warning signs section
+    # Warning signs card
     flags = result["flags"]
-    st.subheader("Warning Signs Found")
     if not flags:
-        st.success("No rule-based red flags were detected in the text.")
-    else:
-        serious_count = sum(1 for f in flags if f["severity"] == SEVERITY_SERIOUS)
-        caution_count = len(flags) - serious_count
-        st.caption(
-            f"{len(flags)} phrase(s) flagged — "
-            f"**{serious_count} Serious**, **{caution_count} Caution**. "
-            "Hover over a highlighted phrase to see the reason."
-        )
-
-        # Highlighted text box (already HTML-escaped by highlight_text_html)
         st.markdown(
-            f"<div class='highlighted-box'>{result['highlighted_html']}</div>",
+            f"""
+            <div class="section-card">
+                <div class="section-card-header">
+                    <div class="section-title-group">
+                        {SHIELD_CHECK_SVG}
+                        <p class="section-title">Warning signs found</p>
+                    </div>
+                    <span class="count-pill-clean">0 phrases flagged</span>
+                </div>
+                <p class="highlighted-intro" style="margin:0;">
+                    No rule-based red flags were detected in the posting text.
+                </p>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
-        st.markdown("")
-
-        # Plain-English breakdown of each warning sign
+    else:
+        noun = "phrase" if len(flags) == 1 else "phrases"
+        flag_items_html = []
         for flag in flags:
             is_serious = flag["severity"] == SEVERITY_SERIOUS
-            border_color = "#C62828" if is_serious else "#B26A00"
-            badge_class = "badge-serious" if is_serious else "badge-caution"
-            severity_label = escape(flag["severity"])
-            category_label = escape(flag["category"])
-            phrase_label = escape(flag["phrase"])
-            reason_label = escape(flag["reason"])
-
-            st.markdown(
+            item_cls = "flag-item-serious" if is_serious else "flag-item-caution"
+            sev_cls = "sev-pill-serious" if is_serious else "sev-pill-caution"
+            flag_items_html.append(
                 f"""
-                <div class="flag-item" style="border-left-color:{border_color};">
-                    <span class="flag-badge {badge_class}">{severity_label}</span>
-                    <span style="color:#475569; font-size:0.85rem; font-weight:600;">{category_label}</span>
-                    &nbsp;—&nbsp;
-                    <span class="flag-phrase">"{phrase_label}"</span>
-                    <p class="flag-reason">{reason_label}</p>
+                <div class="flag-item {item_cls}">
+                    <div class="flag-item-top">
+                        <span class="flag-phrase">"{escape(flag['phrase'])}"</span>
+                        <div class="flag-badges">
+                            <span class="cat-pill">{escape(flag['category'])}</span>
+                            <span class="{sev_cls}">{escape(flag['severity'])}</span>
+                        </div>
+                    </div>
+                    <p class="flag-reason">{escape(flag['reason'])}</p>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
 
-    # Safety tips shown on every result (SRS Risk table)
-    st.subheader("Safety Tips Before You Apply")
-    tips_markdown = "\n".join(f"- {tip}" for tip in SAFETY_TIPS)
-    st.markdown(tips_markdown)
+        st.markdown(
+            f"""
+            <div class="section-card">
+                <div class="section-card-header">
+                    <div class="section-title-group">
+                        {WARNING_HEADER_SVG}
+                        <p class="section-title">Warning signs found</p>
+                    </div>
+                    <span class="count-pill-fake">{len(flags)} {noun} flagged</span>
+                </div>
+                <p class="highlighted-intro">Your posting with suspicious phrases highlighted:</p>
+                <div class="highlighted-box">{result['highlighted_html']}</div>
+                {"".join(flag_items_html)}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    # Safety tips card
+    tips_html = "".join(f"<li>{TIP_CHECK_SVG}<span>{escape(tip)}</span></li>" for tip in SAFETY_TIPS)
+    st.markdown(
+        f"""
+        <div class="section-card">
+            <div class="section-card-header">
+                <div class="section-title-group">
+                    {SHIELD_CHECK_SVG}
+                    <p class="section-title">Safety tips before you apply</p>
+                </div>
+            </div>
+            <ul class="tips-list">{tips_html}</ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def main() -> None:
     st.set_page_config(
-        page_title="AI-Based Fake Job Detection System",
+        page_title="JobShield — AI-Based Fake Job Detection System",
         page_icon="🛡️",
         layout="centered",
         initial_sidebar_state="expanded",
@@ -473,82 +899,65 @@ def main() -> None:
     st.session_state.setdefault("job_text", "")
     st.session_state.setdefault("last_result", None)
 
-    # Header
+    # Page header
     st.markdown(
         """
-        <div class="app-header">
-            <h1 class="app-title">🛡️ Fake Job Detection System</h1>
-            <p class="app-subtitle">
-                Paste a job posting below to get a quick second opinion and spot common scam warning signs.
-            </p>
-        </div>
+        <h1 class="page-title">AI-Based Fake Job Detection System</h1>
+        <p class="page-subtitle">
+            Paste a job posting below to check for scam patterns, risky phrases, and warning signs in under five seconds.
+        </p>
         """,
         unsafe_allow_html=True,
     )
-    st.markdown(
-        "<div class='privacy-note'>"
-        "<strong>Privacy:</strong> Nothing you paste is stored, saved to disk, or logged. "
-        "It stays only in this active session."
-        "</div>",
-        unsafe_allow_html=True,
-    )
 
-    # Show clear upfront warning if the trained model file is missing or corrupt.
-    cached_model, model_error = get_cached_model()
-    if model_error is not None:
-        st.error(model_error)
-    elif cached_model is None:
+    # Show clear upfront warning if the trained model file is not ready yet.
+    cached_model = get_cached_model()
+    if cached_model is None:
         st.warning(
             f"{MSG_MODEL_MISSING} Run `python3 src/train.py` after placing "
             "`data/fake_job_postings.csv` in the `data/` folder."
         )
 
-    # Input area
-    job_text = st.text_area(
-        "Job posting text",
-        key="job_text",
-        height=240,
-        max_chars=MAX_CHAR_COUNT,
-        placeholder=(
-            "Paste the full job title, company description, responsibilities, "
-            f"requirements, and contact details here (minimum {MIN_WORD_COUNT} words)..."
-        ),
-    )
+    # Input card matching Stitch layout
+    with st.container(border=True):
+        hdr_left, hdr_btn1, hdr_btn2 = st.columns([2.1, 1.15, 1.05])
+        with hdr_left:
+            st.markdown('<p class="input-card-label">Job posting text</p>', unsafe_allow_html=True)
+        with hdr_btn1:
+            st.button(
+                "Try genuine sample",
+                use_container_width=True,
+                on_click=_set_job_text,
+                args=(GENUINE_SAMPLE,),
+            )
+        with hdr_btn2:
+            st.button(
+                "Try fake sample",
+                use_container_width=True,
+                on_click=_set_job_text,
+                args=(FAKE_SAMPLE,),
+            )
 
-    words = count_words(job_text)
-    if words == 0:
-        st.caption(f"Minimum {MIN_WORD_COUNT} words required for analysis.")
-    elif words < MIN_WORD_COUNT:
-        st.caption(f"Word count: {words} / {MIN_WORD_COUNT} (paste a bit more for a reliable check).")
-    else:
-        st.caption(f"Word count: {words} words — ready to analyze.")
-
-    # Action buttons row
-    col_analyze, col_clear, col_spacer = st.columns([2, 1, 2])
-    with col_analyze:
-        analyze_clicked = st.button("Analyze Job", type="primary", use_container_width=True)
-    with col_clear:
-        st.button("Clear", type="secondary", use_container_width=True, on_click=_clear_all)
-    with col_spacer:
-        st.empty()
-
-    # Sample buttons row
-    st.caption("Want to try it out? Load a demonstration posting:")
-    sample_col1, sample_col2 = st.columns(2)
-    with sample_col1:
-        st.button(
-            "Load Genuine Sample",
-            use_container_width=True,
-            on_click=_set_job_text,
-            args=(GENUINE_SAMPLE,),
+        job_text = st.text_area(
+            "Job posting text",
+            key="job_text",
+            height=190,
+            label_visibility="collapsed",
+            placeholder=(
+                "Paste the full job title, company description, responsibilities, "
+                f"requirements, and contact details here (minimum {MIN_WORD_COUNT} words)..."
+            ),
         )
-    with sample_col2:
-        st.button(
-            "Load Fake Sample",
-            use_container_width=True,
-            on_click=_set_job_text,
-            args=(FAKE_SAMPLE,),
-        )
+
+        words = count_words(job_text)
+        btn_analyze, btn_clear, col_words = st.columns([1.15, 0.7, 2.35])
+        with btn_analyze:
+            analyze_clicked = st.button("Analyze Job", type="primary", use_container_width=True)
+        with btn_clear:
+            st.button("Clear", type="secondary", use_container_width=True, on_click=_clear_all)
+        with col_words:
+            word_label = f"{words} word" if words == 1 else f"{words} words"
+            st.markdown(f'<p class="word-count-right">{word_label}</p>', unsafe_allow_html=True)
 
     # Run analysis when Analyze Job is clicked
     if analyze_clicked:
