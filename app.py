@@ -633,7 +633,19 @@ def _load_cached_model(model_path_str: str):
 
 
 def get_cached_model():
-    """Return the cached model pipeline, or None if not trained yet."""
+    """Return the cached model pipeline; auto-download and train once if missing."""
+    if not MODEL_PATH.is_file():
+        try:
+            with st.spinner(
+                "First-time setup: downloading EMSCAD dataset and training model "
+                "(this runs once and may take 1–2 minutes)..."
+            ):
+                from src.train import main as train_model
+
+                train_model()
+        except Exception as exc:
+            st.error(f"Automatic model setup failed: {exc}")
+            return None
     if not MODEL_PATH.is_file():
         return None
     return _load_cached_model(str(MODEL_PATH))
@@ -893,6 +905,7 @@ def main() -> None:
         initial_sidebar_state="expanded",
     )
     inject_custom_css()
+    cached_model = get_cached_model()
     render_sidebar()
 
     # Initialise session state keys once.
@@ -910,8 +923,7 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
-    # Show clear upfront warning if the trained model file is not ready yet.
-    cached_model = get_cached_model()
+    # Show clear upfront warning if the trained model file is still not ready.
     if cached_model is None:
         st.warning(
             f"{MSG_MODEL_MISSING} Run `python3 src/train.py` after placing "
