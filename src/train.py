@@ -28,6 +28,7 @@ import statistics
 import sys
 
 import joblib
+from urllib.request import urlretrieve
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -356,7 +357,16 @@ def main(csv_path: str | Path = DEFAULT_DATA_PATH) -> None:
     print("PHASE 2: MODEL TRAINING, COMPARISON & CALIBRATION")
     print("=" * 60)
 
-    df = load_data(csv_path)
+    csv_path = Path(csv_path)
+
+if not csv_path.exists():
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    dataset_url = "https://huggingface.co/datasets/thamarai07/fake_job_postings/resolve/main/fake_job_postings.csv"
+    print("Downloading dataset from Hugging Face...")
+    urlretrieve(dataset_url, csv_path)
+    print("Dataset downloaded successfully.")
+
+df = load_data(csv_path)
     X = df["text"]
     y = df[TARGET_COLUMN]
     _validate_training_data(y)
