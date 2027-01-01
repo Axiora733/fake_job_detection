@@ -860,8 +860,7 @@ def render_result(result: dict) -> None:
                 </div>
                 """
             )
-
-        st.markdown(
+         st.html(
             f"""
             <div class="section-card">
                 <div class="section-card-header">
@@ -875,10 +874,8 @@ def render_result(result: dict) -> None:
                 <div class="highlighted-box">{result['highlighted_html']}</div>
                 {"".join(flag_items_html)}
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
-
     # Safety tips card
     tips_html = "".join(f"<li>{TIP_CHECK_SVG}<span>{escape(tip)}</span></li>" for tip in SAFETY_TIPS)
     st.markdown(
