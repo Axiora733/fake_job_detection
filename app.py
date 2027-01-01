@@ -860,7 +860,7 @@ def render_result(result: dict) -> None:
                 </div>
                 """
             )
-         st.html(
+        st.html(
             f"""
             <div class="section-card">
                 <div class="section-card-header">
